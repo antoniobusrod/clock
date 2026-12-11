@@ -14,17 +14,24 @@ const CLOCK_SOURCE = fs.readFileSync(
   'utf8'
 );
 
-function createBrowser() {
+function createBrowser({ innerWidth = 800, innerHeight = 600 } = {}) {
   const frames = new Map();
   let nextFrameId = 1;
   let dateUpdates = 0;
+  const fonts = [];
 
-  const canvasContext = new Proxy({}, { get: () => () => {} });
+  const canvasContext = new Proxy({}, {
+    get: () => () => {},
+    set: (target, property, value) => {
+      if (property === 'font') fonts.push(value);
+      return true;
+    },
+  });
   const canvas = { width: 0, height: 0, getContext: () => canvasContext };
 
   const window = {
-    innerWidth: 800,
-    innerHeight: 600,
+    innerWidth,
+    innerHeight,
     clearInterval: () => {},
   };
   const context = vm.createContext({
@@ -48,6 +55,7 @@ function createBrowser() {
     window,
     pendingFrames: () => frames.size,
     dateUpdates: () => dateUpdates,
+    fonts: () => fonts,
     tick() {
       const due = [...frames.values()];
       frames.clear();
@@ -98,4 +106,18 @@ test('repeated resizes keep a single render loop and one date update per frame',
   // Then
   assert.strictEqual(browser.pendingFrames(), 1);
   assert.strictEqual(browser.dateUpdates() - updatesBefore, 1);
+});
+
+test('number font grows with the window', () => {
+  // Given
+  const small = createBrowser({ innerWidth: 600, innerHeight: 500 });
+  const large = createBrowser({ innerWidth: 3000, innerHeight: 2000 });
+
+  // When
+  small.window.onload();
+  large.window.onload();
+
+  // Then
+  assert.strictEqual(small.fonts()[0], '24px sans-serif');
+  assert.strictEqual(large.fonts()[0], '96px sans-serif');
 });
