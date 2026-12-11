@@ -87,13 +87,16 @@ function setupAnalogClock(canvas, clockWidth) {
           canvasContext.rotate(angle);
           canvasContext.translate(0, -clockWidth / 2);
 
-          // Drawing numbers doesn't look so good because of the origin of the text
+          // Font size and inset are proportional to the dial so the numbers
+          // keep their place on any window size.
           if (i % 2 == 0) {
             canvasContext.save();
-            canvasContext.translate(0, 30);
+            canvasContext.translate(0, clockWidth * 0.075);
             canvasContext.rotate(-angle);
-            canvasContext.font = '15pt sans-serif';
-            canvasContext.fillText(i, -10, 10);
+            canvasContext.font = Math.round(clockWidth * 0.06) + 'px sans-serif';
+            canvasContext.textAlign = 'center';
+            canvasContext.textBaseline = 'middle';
+            canvasContext.fillText(i, 0, 0);
             canvasContext.restore();
           }
 
