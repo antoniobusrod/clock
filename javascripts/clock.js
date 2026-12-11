@@ -154,6 +154,6 @@ window.onload = function () {
 
 window.onresize = function () {
   var init = initializer();
-  window.clearInterval(intervalId);
+  cancelAnimationFrame(intervalId);
   setupAnalogClock(init.canvas, init.size * 0.8);
 };
